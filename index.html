@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&family=Neuton:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080c12;
+  --surface: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.08);
+  --border-light: rgba(255,255,255,0.05);
+  --accent: #a8d8f0;
+  --accent-dim: rgba(168,216,240,0.12);
+  --accent-border: rgba(168,216,240,0.3);
+  --text-primary: rgba(255,255,255,0.95);
+  --text-secondary: rgba(255,255,255,0.65);
+  --text-muted: rgba(255,255,255,0.35);
+  --text-faint: rgba(255,255,255,0.14);
+  --red: #f87171;
+}
+
+html, body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+#cursor {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background: rgba(168,216,240,0.9);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, opacity 0.2s;
+  mix-blend-mode: screen;
+}
+
+#orb {
+  position: fixed;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(80,160,220,0.18) 0%, rgba(40,100,160,0.10) 35%, transparent 70%);
+  filter: blur(40px);
+  transition: left 0.9s cubic-bezier(0.16,1,0.3,1), top 0.9s cubic-bezier(0.16,1,0.3,1);
+  will-change: left, top;
+}
+
+.bg-top {
+  position: fixed;
+  top: -15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1000px;
+  height: 560px;
+  background: radial-gradient(ellipse, rgba(20,55,80,0.7) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.bg-left {
+  position: fixed;
+  bottom: 5%;
+  left: -10%;
+  width: 640px;
+  height: 520px;
+  background: radial-gradient(ellipse, rgba(12,35,60,0.65) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.bg-right {
+  position: fixed;
+  bottom: 0%;
+  right: -8%;
+  width: 580px;
+  height: 480px;
+  background: radial-gradient(ellipse, rgba(15,40,70,0.55) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.hero {
+  text-align: center;
+  padding: 72px 0 44px;
+}
+.hero-label {
+  font-size: 11px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+.hero-title {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 108px;
+  letter-spacing: -7px;
+  line-height: 1;
+  background: linear-gradient(160deg, #ffffff 0%, #d0eaf8 30%, #a8d8f0 60%, #5aaad4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  user-select: none;
+}
+.hero-sub {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 300;
+  margin-top: 14px;
+  letter-spacing: 1.5px;
+  font-style: italic;
+  font-family: 'Neuton', serif;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.panel {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: border-color 0.3s ease;
+}
+.panel:focus-within {
+  border-color: rgba(168,216,240,0.22);
+}
+.p-tag {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+textarea {
+  background: transparent;
+  border: none;
+  resize: none;
+  color: var(--text-primary);
+  font-size: 14.5px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  line-height: 1.8;
+  outline: none;
+  width: 100%;
+  min-height: 150px;
+  flex: 1;
+  caret-color: var(--accent);
+  cursor: text;
+}
+textarea::placeholder { color: var(--text-faint); }
+.panel-div {
+  border: none;
+  border-top: 1px solid var(--border-light);
+}
+.panel-meta {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  display: flex;
+  gap: 18px;
+}
+.panel-meta b {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.out-text {
+  font-family: 'Neuton', serif;
+  font-size: 17.5px;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.85;
+  min-height: 150px;
+  flex: 1;
+  font-style: italic;
+}
+.out-empty {
+  font-family: 'Neuton', serif;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text-faint);
+  min-height: 150px;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 2px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(168,216,240,0.07);
+  border: 1px solid rgba(168,216,240,0.18);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 10.5px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+  color: rgba(168,216,240,0.8);
+  letter-spacing: 0.5px;
+}
+.badge::before { content: '▸'; font-size: 8px; }
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 20px;
+  padding: 24px 0;
+  align-items: start;
+}
+.ctrl-block { display: flex; flex-direction: column; gap: 10px; }
+.ctrl-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+select {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 16px;
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(255,255,255,0.3)'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  transition: border-color 0.2s;
+}
+select:focus { border-color: var(--accent-border); }
+select option { background: #141a24; color: #fff; }
+
+.vibes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vibe {
+  padding: 9px 18px;
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  font-family: 'Neuton', serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  cursor: none;
+  transition: all 0.2s ease;
+  background: rgba(255,255,255,0.02);
+  user-select: none;
+}
+.vibe:hover {
+  border-color: rgba(168,216,240,0.28);
+  color: var(--text-primary);
+  background: rgba(168,216,240,0.04);
+}
+.vibe.active {
+  border-color: var(--accent-border);
+  color: var(--accent);
+  background: rgba(168,216,240,0.08);
+}
+
+.run-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 0 32px;
+  gap: 16px;
+}
+.run-hint {
+  font-size: 11px;
+  color: var(--text-faint);
+  font-weight: 300;
+  letter-spacing: 0.5px;
+  font-family: 'Outfit', sans-serif;
+}
+.run-btn {
+  background: linear-gradient(135deg, rgba(168,216,240,0.1), rgba(100,170,220,0.2));
+  border: 1px solid var(--accent-border);
+  border-radius: 32px;
+  color: var(--accent);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 14px 40px;
+  cursor: none;
+  letter-spacing: 0.5px;
+  backdrop-filter: blur(12px);
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.run-btn:hover {
+  background: linear-gradient(135deg, rgba(168,216,240,0.18), rgba(100,170,220,0.32));
+  border-color: rgba(168,216,240,0.6);
+  box-shadow: 0 0 36px rgba(168,216,240,0.14), 0 0 80px rgba(168,216,240,0.06);
+  transform: translateY(-2px);
+}
+.run-btn:active { transform: translateY(0px); }
+.run-btn.loading { opacity: 0.5; pointer-events: none; }
+
+.spinner {
+  width: 15px; height: 15px;
+  border: 1.5px solid rgba(168,216,240,0.25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+.run-btn.loading .spinner { display: block; }
+.run-btn.loading .btn-icon { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error-msg {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--red);
+  opacity: 0.85;
+  min-height: 150px;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 2px;
+  line-height: 1.6;
+}
+
+.footer-signature {
+  text-align: center;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 4px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 24px 0 40px;
+  user-select: none;
+  opacity: 0.6;
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="orb"></div>
+
+<div class="bg-top"></div>
+<div class="bg-left"></div>
+<div class="bg-right"></div>
+
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-label">Context-Aware Translation Engine</div>
+    <div class="hero-title">JARVIS</div>
+    <div class="hero-sub">Translate not what you said — but how it needs to be heard.</div>
+  </div>
+
+  <div class="workspace">
+    <div class="panel">
+      <div class="p-tag">Input</div>
+      <textarea id="inputText" placeholder="Type or paste source text here…" spellcheck="false"></textarea>
+      <hr class="panel-div">
+      <div class="panel-meta">
+        <span>CHARS <b id="charCount">0</b></span>
+        <span>WORDS <b id="wordCount">0</b></span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="p-tag">Output</div>
+      <div class="out-empty" id="outputArea">Awaiting transformation…</div>
+      <hr class="panel-div">
+      <div id="outputBadge" style="display:none" class="badge"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-block">
+      <div class="ctrl-label">Source Language</div>
+      <select id="sourceLang">
+        <option>English</option>
+        <option>Spanish</option>
+        <option>French</option>
+        <option>German</option>
+        <option>Hindi</option>
+        <option>Japanese</option>
+        <option>Portuguese</option>
+        <option>Arabic</option>
+      </select>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-label">Target Language</div>
+      <select id="targetLang">
+        <option>English</option>
+        <option>Spanish</option>
+        <option>French</option>
+        <option>German</option>
+        <option>Hindi</option>
+        <option>Japanese</option>
+        <option>Italian</option>
+        <option>Portuguese</option>
+        <option>Arabic</option>
+        <option>Mandarin</option>
+        <option>Russian</option>
+      </select>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-label">Context Matrix</div>
+      <div class="vibes" id="vibeGroup">
+        <div class="vibe active" data-vibe="Standard">Standard</div>
+        <div class="vibe" data-vibe="Corporate">Corporate</div>
+        <div class="vibe" data-vibe="Tech Slang">Tech Slang</div>
+        <div class="vibe" data-vibe="Academic">Academic</div>
+        <div class="vibe" data-vibe="Poetic">Poetic</div>
+        <div class="vibe" data-vibe="Street">Street</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="run-bar">
+    <div class="run-hint">⌘ + Enter to transform</div>
+    <button class="run-btn" id="runBtn" onclick="runTranslation()">
+      <div class="spinner"></div>
+      <span class="btn-icon">⟳</span>
+      Transform
+    </button>
+  </div>
+
+  <div class="footer-signature">MAITRI SINGH</div>
+
+</div>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const orb = document.getElementById('orb');
+  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top  = my + 'px';
+    orb.style.left    = mx + 'px';
+    orb.style.top     = my + 'px';
+  });
+
+  const inputEl = document.getElementById('inputText');
+  inputEl.addEventListener('input', () => {
+    const v = inputEl.value;
+    document.getElementById('charCount').textContent = v.length;
+    document.getElementById('wordCount').textContent = v.trim() ? v.trim().split(/\s+/).length : 0;
+  });
+
+  document.getElementById('vibeGroup').addEventListener('click', e => {
+    const pill = e.target.closest('.vibe');
+    if (!pill) return;
+    document.querySelectorAll('.vibe').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  });
+
+  function getVibe() {
+    return document.querySelector('.vibe.active')?.dataset.vibe || 'Standard';
+  }
+
+  async function runTranslation() {
+    const text   = inputEl.value.trim();
+    const source = document.getElementById('sourceLang').value;
+    const target = document.getElementById('targetLang').value;
+    const vibe   = getVibe();
+    const btn    = document.getElementById('runBtn');
+    const out    = document.getElementById('outputArea');
+    const badge  = document.getElementById('outputBadge');
+
+    if (!text) {
+      out.className   = 'error-msg';
+      out.textContent = '✗ Input is empty.';
+      badge.style.display = 'none';
+      return;
+    }
+
+    btn.classList.add('loading');
+    out.className   = 'out-empty';
+    out.textContent = 'Translating…';
+    badge.style.display = 'none';
+
+    try {
+      const res = await fetch('https://your-backend-name.onrender.com/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, source, target, vibe })
+      });
+
+      const buffer = await res.arrayBuffer();
+      const decoder = new TextDecoder('utf-8');
+      const data = JSON.parse(decoder.decode(buffer));
+
+      if (data.error) {
+        out.className   = 'error-msg';
+        out.textContent = '✗ ' + data.error;
+      } else {
+        out.className   = 'out-text';
+        out.textContent = data.result;
+        badge.textContent = `${vibe} · ${target}`;
+        badge.style.display = 'inline-flex';
+      }
+    } catch (err) {
+      out.className   = 'error-msg';
+      out.textContent = '✗ Core connection parsing error.';
+    }
+
+    btn.classList.remove('loading');
+  }
+
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') runTranslation();
+  });
+</script>
+</body>
+</html>
