@@ -13,8 +13,10 @@ locale.getpreferredencoding = getpreferredencoding
 
 import json
 from flask import Flask, request, Response
+from flask_cors import CORS
 
 app = Flask(__name__)
+CORS(app)  # This allows your Vercel frontend to communicate with Render cleanly
 
 RAW_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_API_KEY = RAW_KEY.replace("“", "").replace("”", "").replace("‘", "").replace("’", "").replace('"', "").replace("'", "").strip()
@@ -77,7 +79,7 @@ def translate():
                 },
                 {"role": "user", "content": clean_text}
             ],
-            temperature=0.15, # Dropped temperature slightly to make Academic/Standard extremely stable
+            temperature=0.15,
             max_tokens=2048,
         )
         
