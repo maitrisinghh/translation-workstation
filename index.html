@@ -520,7 +520,7 @@ select option { background: #141a24; color: #fff; }
     badge.style.display = 'none';
 
     try {
-      const res = await fetch('https://your-backend-name.onrender.com/translate', {
+      const res = await fetch('https://translation-workstation-1.onrender.com/translate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, source, target, vibe })
